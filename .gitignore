@@ -1,0 +1,49 @@
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+.conda/
+*.egg-info/
+build/
+dist/
+
+# Downloaded datasets, model weights, and generated runs
+/data/
+/models/
+/outputs/
+/checkpoints/
+/wandb/
+/runs/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.sqlite
+*.sqlite3
+*.db
+
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+.ssh/
+.codex/
+.agents/
+
+# Editor, OS, and local tool files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+/.tools/
+*.log

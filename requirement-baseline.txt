@@ -1,0 +1,8 @@
+# Base Model Baseline：Python >= 3.11。
+# GPU 版 PyTorch 请按 GPU 服务器的 CUDA 环境安装。
+# 安装：python -m pip install -r requirement-baseline.txt
+# 实际使用的版本会保存到 run_config.json。
+torch>=2.6
+transformers>=4.56,<6
+accelerate>=1.0
+sqlglot>=28,<31
