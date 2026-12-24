@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>SQL Agent · 课程训练报告</title>
+<style>
+body{margin:auto;padding:4vw;max-width:1200px;background:#f4f6f8;color:#162e42;font:15px/1.65 system-ui,sans-serif}
+small,p{color:#53697c}header{border-top:5px solid #13867b;padding:20px 0}
+h1,h2{margin:4px 0 12px}h2{font-size:18px}section{background:white;padding:20px;border:1px solid #dde6eb;border-radius:12px;overflow:auto}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(470px,100%),1fr));gap:14px;margin:15px 0}
+svg{width:100%;display:block}text{font:12px system-ui;fill:#506779}circle:hover{r:6;cursor:pointer}
+b{margin-right:16px;display:inline-block}table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{text-align:left;padding:7px;white-space:nowrap;border-bottom:1px solid #e8edf1}
+tr:hover{background:#f0faf9}input{vertical-align:middle;width:50%}select{padding:5px}
+</style>
+<header><small>SQL AGENT　/　DAPO　·　RLVE</small><h1>课程训练报告</h1><div id="summary"></div></header>
+<section id="progress" hidden><h2>各轮升级情况</h2><div id="levels"></div><small>每格显示该轮开始和结束时的最高等级。BIRD EX 取截至该轮的最近一次验证。</small></section>
+<section><h2>逐批回看　<input type="range" min="1" id="slider"></h2><div id="detail"></div></section>
+<section id="usage" hidden><h2>实际更新与查值</h2><div id="distribution"></div><h2>工具行为与过程优势</h2><div id="signals"></div></section><main id="charts"></main><section><h2>升级判断</h2><div id="history"></div></section>
+<section><h2>验证明细　<select id="steps"></select></h2><div id="accuracy"></div></section>
+<script>
+const {b,u,v,events,ck}=/*DATA*/;
+const $=s=>document.getElementById(s),last=a=>a[a.length-1],pct=n=>n==null?'—':(100*n).toFixed(1)+'%',
+num=n=>Number(n.toFixed(2)),sum=(a,k)=>a.reduce((s,x)=>s+(x[k]||0),0),
+names={result:'输出与排序',lookup:'查表查值',counting:'统计对象',projection:'输出字段',relations:'多表关联',ranking:'排序极值',arithmetic:'算术推理',bird:'BIRD'},
+env=Object.keys(b[0]?.before||{}),colors=['#04796e','#3a67d4','#cf6508','#9235ac','#c52c52','#557900'],
+best=last(ck)?.best_step, byAttempt=new Map(u.map(x=>[x.attempt,x]));
+function table(id,heads,rows){
+ let t=document.createElement('table');
+ for(let row of [heads,...rows]){
+ let tr=t.insertRow(); for(let item of row){let cell=document.createElement(row===heads?'th':'td');cell.textContent=item;tr.append(cell)}
+ }
+ $(id).replaceChildren(t)
+}
+$('summary').textContent=b.length+' 个采样批次　·　'+u.filter(x=>!x.skipped).length+' 次更新　·　跳过 '+u.filter(x=>x.skipped).length+' 次　·　最优 Step '+(best??'—')+'　·　BIRD EX '+pct(v.find(x=>x.step===best)?.ex)
+if(env.length){
+ $('progress').hidden=false
+ const used=new Set(u.flatMap(x=>x.used||[])), questions=b.flatMap(x=>x.groups)
+ $('usage').hidden=false
+ table('distribution',['来源','采样','更新','更新占比','模板限额拦截','仅过程更新组','查到目标 / 标注轨迹'],['bird',...env].map(k=>{
+   const pool=questions.filter(q=>q.env===k), actual=pool.filter(q=>used.has(q.uid)), lookup=pool.filter(q=>q.lookup_task)
+   return [names[k],pool.length,actual.length,pct(actual.length/(used.size||1)),pool.filter(q=>q.rejected==='template_cap').length,actual.filter(q=>q.process_only).length,lookup.length?sum(lookup,'verified')+' / '+lookup.reduce((n,q)=>n+q.rewards.length,0):'—']
+ }))
+ if(questions.some(q=>q.repair!=null)){
+   const ratio=(a,b)=>b?pct(a/b):'—'
+   table('signals',['轮次','试查率','查到目标率','查后使用率','首次执行成功','触发修复','修复执行成功','修复答对','含过程差异的更新组','最终 / 过程平均绝对优势'],[...new Set(b.map(x=>x.epoch))].map(epoch=>{
+     const a=b.filter(x=>x.epoch===epoch).flatMap(x=>x.groups), updates=u.filter(x=>x.epoch===epoch&&!x.skipped)
+     const trials=xs=>xs.reduce((n,q)=>n+q.rewards.length,0)
+     const avg=k=>updates.length?(sum(updates,k)/updates.length).toFixed(4):'—'
+     return [epoch,ratio(sum(a,'run_sql_used'),trials(a)),ratio(sum(a,'verified'),trials(a.filter(q=>q.lookup_task))),
+       ratio(sum(a,'lookup_used'),sum(a,'verified')),ratio(sum(a,'first_ok'),sum(a,'attempted')),sum(a,'repair'),
+       ratio(sum(a,'repair_ok'),sum(a,'repair')),ratio(sum(a,'repair_correct'),sum(a,'repair')),sum(updates,'sql/process_groups'),
+       avg('sql/final_abs_adv')+' / '+avg('sql/process_abs_adv')]
+   }))
+ }
+ const epochs=[...new Set(b.map(x=>x.epoch))]
+ table('levels',['Epoch','累计批次',...env.map(k=>names[k]),'BIRD EX','验证 Step'],epochs.map(epoch=>{
+   const rows=b.filter(x=>x.epoch===epoch), end=last(rows)
+   const validation=last(v.filter(x=>x.batch_id<=end.batch_id))
+   return [epoch,end.batch_id,...env.map(k=>{
+     const start=rows[0].before[k].level, finish=end.after[k].level
+     return start===finish?'L'+start:'L'+start+' → L'+finish
+   }),pct(validation?.ex),validation?.step??'—']
+ }))
+}
+function show(){
+ let x=b[+$('slider').value-1]; if(!x)return;
+ let update=byAttempt.get(x.attempt);
+ table('detail',['环境','题目 ID','数据库','题目等级','最高等级','升级累计','执行得分','查值命中','处理结果'],x.groups.map(q=>{
+ let a=x.after[q.env],p=x.before[q.env],e=events.find(y=>y.batch_id===x.batch_id&&y.env===q.env);
+ return [names[q.env],q.sample_id,q.db,a?'L'+q.level:'—',a?'L'+p.level+' → L'+a.level:'—',
+ a?(e?e.correct+'/'+e.total+' 结算':a.correct+'/'+a.total)+(q.counted?'':q.level>q.frontier?' 探索':' 复习'):'—',q.rewards.join(''),q.lookup_task?q.verified+'/'+q.rewards.length:'—',
+ q.rejected==='template_cap'?'模板限额':q.rejected==='process_cap'?'过程限额':q.kind==='wrong'&&!q.process_only?'全错':q.kind==='correct'&&!q.process_only?'全对':!q.selected?'超额':!update?'待更新':update.skipped?'跳过':(q.process_only?'过程更新 ':'更新 ')+update.step]
+ }))
+ $('detail').insertAdjacentHTML('afterbegin','<p>Epoch '+x.epoch+'　Batch '+x.batch_id+'　采样前 Step '+x.step_before+'　耗时 '+num(x.seconds)+' s</p>')
+}
+$('slider').max=b.length||1;$('slider').value=b.length;$('slider').oninput=show;show();
+function chart(title,lines,top=1,axis='Batch',step=false){
+ let X=Math.max(1,...lines.flatMap(l=>l[1].map(p=>p[0]))),Y=top||Math.max(1,...lines.flatMap(l=>l[1].map(p=>p[1])));
+ let svg='',legend='',xx=x=>54+445*x/X, yy=y=>190-170*y/Y;
+ for(let i=0;i<=4;i++){
+ let y=yy(i*Y/4);svg+='<path d="M54 '+y+'H499" stroke="#e6ebef"/><text x="49" y="'+(y+4)+'" text-anchor="end">'+num(i*Y/4)+'</text>'
+ }
+ if(title.includes('80%'))svg+='<path d="M54 '+yy(.8)+'H499" stroke="#da6548" stroke-dasharray="5 4"/>';
+ lines.forEach(([name,pts],i)=>{
+ let c=colors[i],d='';
+ legend+='<b style="color:'+c+'">● '+name+'</b>';
+ pts.forEach(([x,y,label],j)=>{
+ let X=xx(x),Z=yy(y);d+=j?(step?'H'+X+'V'+Z:'L'+X+' '+Z):'M'+X+' '+Z;
+ svg+='<circle cx="'+X+'" cy="'+Z+'" r="2.7" fill="'+c+'"><title>'+name+' · '+axis+' '+x+' · '+(label??num(y))+'</title></circle>'
+ });svg+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="1.7" pointer-events="none"/>'
+ })
+ $('charts').insertAdjacentHTML('beforeend','<section><h2>'+title+'</h2>'+legend+'<svg viewBox="0 0 520 220">'+svg+'<text x="54" y="212">0</text><text x="499" text-anchor="end" y="212">'+axis+' '+X+'</text></svg></section>')
+}
+if(env.length){
+ chart('环境等级 · L0 至 L4',env.map(k=>[names[k],[[0,0],...b.map(x=>{let e=events.find(y=>y.env===k&&y.batch_id===x.batch_id);return [x.batch_id,x.after[k].level,e?e.correct+'/'+e.total+' → L'+e.next_level:'L'+x.after[k].level]})]]),4,'Batch',true)
+ chart('升级窗口执行正确率',env.map(k=>[names[k],events.filter(x=>x.env===k).map(x=>[x.batch_id,x.accuracy,'L'+x.level+' '+pct(x.accuracy)])]))
+ chart('有效题组比例 · 最近 10 批',env.map(k=>[names[k],b.map((x,i)=>{
+ let q=b.slice(Math.max(i-9,0),i+1).flatMap(t=>t.groups.filter(g=>g.env===k));return [x.batch_id,q.filter(g=>g.kind==='mixed'||g.process_only).length/(q.length||1)]
+ })]))
+}
+chart('BIRD 执行正确率 · 最优 Step '+(best??'—'),[['EX',v.map(x=>[x.step,x.ex,pct(x.ex)])]],1,'Step')
+chart('Agent 行为 · 筛选前',[['提交率','submitted'],['执行率','executed'],['截断率','truncated'],['正确率','accuracy']].map(([name,k])=>[name,b.map(x=>[x.batch_id,x.metrics[k]])]))
+chart('生成长度与工具调用',[['生成千 Token','tokens'],['工具次数','calls']].map(([name,k])=>[name,b.map(x=>[x.batch_id,x.metrics[k]/(k==='tokens'?1000:1)])]),0)
+chart('并发请求平均耗时 · 秒，不可相加为墙钟时间',[['生成等待','generation_s'],['工具与解析','tools_s'],['评分','reward_s']].map(([name,k])=>[name,b.map(x=>[x.batch_id,x.metrics[k]])]),0)
+chart('各阶段累计耗时 · 分钟',[['采样',u,'rollout_seconds'],['更新',u,'update_seconds'],['验证',v,'seconds'],['保存',ck,'seconds']].map(([name,rows,key])=>{let total=0;return [name,rows.map(x=>[x.batch_id??last(x.batches),(total+=x[key]||0)/60])]}),0)
+table('history',['Batch','环境','判断','答对','正确率','模板加权','执行混合率','降频模板数','库数','模板数','连续未过'],events.map(x=>[x.batch_id,names[x.env],'L'+x.level+' → L'+x.next_level,x.correct+'/'+x.total,pct(x.accuracy),pct(x.balanced),pct(x.effective_ratio),x.downweighted?.length??'—',x.databases,x.templates,x.consecutive_failures>=4?'停滞 '+x.consecutive_failures:x.consecutive_failures]))
+v.forEach((x,i)=>$('steps').add(new Option('Step '+x.step,i)))
+function detail(){let x=v[$('steps').value];if(!x)return;
+ table('accuracy',['数据库或专项','正确率','题数'],Object.entries(x.breakdown).map(([k,y])=>[k,pct(y),x.rows.filter(r=>r.env==='bird'?r.db===k:r.env+'/L'+r.level===k).length]))
+ let p=document.createElement('p');p.textContent='相对初始模型，新增正确 '+x.improved.length+' 题（'+x.improved.join(', ')+'），退步 '+x.regressed.length+' 题（'+x.regressed.join(', ')+'）';$('accuracy').prepend(p)}
+$('steps').onchange=detail;$('steps').selectedIndex=v.length-1;detail()
+</script></html>

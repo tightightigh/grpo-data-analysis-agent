@@ -65,7 +65,7 @@ def _authorize(action, arg1, arg2, database, trigger):
     return sqlite3.SQLITE_OK
 
 
-def _execute_worker(db_path, sql, timeout_seconds, max_rows, sender):
+def _execute_worker(db_path, sql, timeout_seconds, max_rows, sender, preview):
     result = _result("sql_error")
     deadline = time.monotonic() + timeout_seconds
     try:
@@ -96,11 +96,19 @@ def _execute_worker(db_path, sql, timeout_seconds, max_rows, sender):
                     for value in row
                 )
                 if len(rows) >= max_rows or size > MAX_RESULT_BYTES:
+                    if preview:
+                        result = {
+                            "status": "ok", "columns": columns, "rows": rows,
+                            "error": None, "truncated": True,
+                        }
+                        return
                     # 超出上限时整次查询不参与比较，不能把截断结果当作完整答案。
                     result = _result("result_limit", "Query result exceeded its size limit.")
                     return
                 rows.append(row)
             result = {"status": "ok", "columns": columns, "rows": rows, "error": None}
+            if preview:
+                result["truncated"] = False
     except sqlglot.errors.SqlglotError as error:
         result = _result("sql_error", str(error))
     except sqlite3.Error as error:
@@ -119,10 +127,11 @@ def _execute_worker(db_path, sql, timeout_seconds, max_rows, sender):
             sender.close()
 
 
-def execute_sql(db_path, sql, timeout_seconds=5.0, max_rows=10_000):
+def execute_sql(db_path, sql, timeout_seconds=5.0, max_rows=10_000, *, preview=False):
     """在独立进程中执行一条查询，返回状态、列名、完整结果及错误信息。
 
-    超时包含子进程启动时间。只有 status == 'ok' 的结果才能用于后续比较。
+    超时包含子进程启动时间。preview=True 时可返回带 truncated 标记的预览。
+    用于评测时要求完整结果，使用默认的 preview=False。
     返回的 rows 保留原始顺序、重复行和 NULL，不做集合转换。
     """
     if timeout_seconds <= 0 or max_rows <= 0:
@@ -138,7 +147,7 @@ def execute_sql(db_path, sql, timeout_seconds=5.0, max_rows=10_000):
     receiver, sender = context.Pipe(duplex=False)
     process = context.Process(
         target=_execute_worker,
-        args=(str(db_path), sql, timeout_seconds, max_rows, sender),
+        args=(str(db_path), sql, timeout_seconds, max_rows, sender, preview),
     )
     try:
         process.start()

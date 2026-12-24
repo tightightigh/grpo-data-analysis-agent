@@ -159,13 +159,15 @@ def results_equal(predicted, gold, order_sensitive=False, abs_tol=1e-6, rel_tol=
 
 
 def evaluate_sql(db_path, predicted_sql, gold_sql, order_sensitive=None,
-                 timeout_seconds=5.0, max_rows=10_000):
+                 timeout_seconds=5.0, max_rows=10_000, *, gold_result=None):
     """执行并比较 SQL。match=None 表示本次无法判分，不能计作模型答错。
 
     默认根据 gold_sql 最外层的 ORDER BY 决定是否检查行顺序；可手动覆盖。
     match=True 仅表示在当前数据库上结果一致，不保证 SQL 在其他数据上等价。
     """
-    gold = execute_sql(db_path, gold_sql, timeout_seconds=timeout_seconds, max_rows=max_rows)
+    gold = gold_result if gold_result is not None else execute_sql(
+        db_path, gold_sql, timeout_seconds=timeout_seconds, max_rows=max_rows,
+    )
     evaluation = {"status": "gold_unavailable", "match": None, "order_sensitive": order_sensitive,
                   "gold": gold, "predicted": None}
     if gold["status"] != "ok":

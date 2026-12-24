@@ -1,57 +1,30 @@
-# verl SFT -> GRPO / Agentic RL（多轮、多工具调用）
-# 训练环境：Linux x86_64、Python 3.12、支持 CUDA 13.0 的 NVIDIA 驱动。
-# 在 GPU 服务器的新环境中执行：python -m pip install -r requirement.txt
-# 版本依据：verl 0.9.1 发布包的 fsdp / vllm extras，而非 main 分支。
-# https://pypi.org/pypi/verl/0.9.1/json
+# Qwen3 Thinking 推理、veRL SFT、SQLite 评测和回归测试。
+# AutoDL 镜像：Ubuntu 22.04 x86_64、Python 3.12、PyTorch 2.8.0+cu128、CUDA 12.8。
+# 安装：python -m pip install --no-cache-dir -r requirement.txt
+--index-url https://pypi.tuna.tsinghua.edu.cn/simple
+--extra-index-url https://download.pytorch.org/whl/cu128
 
-# CUDA 与 FlashAttention 预编译包必须匹配 PyTorch 2.11 / Python 3.12。
-# wheelhouse 的通用 /simple/ 会随上游升级，使用此 CUDA / torch 专用索引。
---extra-index-url https://download.pytorch.org/whl/cu130
---extra-index-url https://verl-project.github.io/verl-wheelhouse/cu130/torch2.11/simple/
---only-binary=flash-attn
+# AutoDL 使用配套的 CUDA 12.8 构建。已有相同版本的包可由 pip 复用。
+torch==2.8.0+cu128; sys_platform == "linux" and platform_machine == "x86_64"
+torchaudio==2.8.0+cu128; sys_platform == "linux" and platform_machine == "x86_64"
+torchvision==0.23.0+cu128; sys_platform == "linux" and platform_machine == "x86_64"
+vllm==0.11.0; sys_platform == "linux" and platform_machine == "x86_64"
+torch==2.8.0; sys_platform != "linux" or platform_machine != "x86_64"
 
-# SFT 与 RL 共用 FSDP/FSDP2；vLLM 提供异步 Agent Loop rollout。
-# extras 同时提供 flash-attn==2.8.3、CuPy 等训练后端依赖。
-# TRL 由 verl 的 fsdp extra 引入并固定版本，不再单独配置 TRL Trainer。
-verl[fsdp,vllm]==0.9.1
-torch==2.11.0
-vllm==0.24.0
-transformers==5.9.0
+# Transformers 和 vLLM 共用这组分词及模型配置依赖。
+transformers==4.56.2
+accelerate==1.16.0
+tokenizers==0.22.2
+safetensors==0.8.0
+Jinja2==3.1.6
 
-# 补齐上游 uv 配置中的兼容约束；pip 不会读取依赖包的 tool.uv 配置。
-numpy>=2.0.0
-kernels>=0.12.0,<0.13
-mbridge==0.15.1
+# veRL 单卡 SFT、Parquet 数据准备和 LoRA 导出。
+verl==0.6.1; sys_platform == "linux" and platform_machine == "x86_64"
+# veRL 0.6.1 的 SFT 在 SDPA 模式下也会导入 flash_attn.bert_padding。
+flash-attn @ https://github.com/Dao-AILab/flash-attention/releases/download/v2.8.1/flash_attn-2.8.1%2Bcu12torch2.8cxx11abiTRUE-cp312-cp312-linux_x86_64.whl#sha256=55331d797171973c8babf2b5e5fce5f78859b1cd298d54a136e8994147fe9e95 ; sys_platform == "linux" and platform_machine == "x86_64" and python_version == "3.12"
+pyarrow==21.0.0
+peft==0.17.1
 
-# LoRA SFT、权重加载与合并。
-accelerate
-peft
-
-# SFT 对话/工具轨迹、RL 数据集与 Parquet。
-datasets>=3.0.0
-pandas
-pyarrow>=19.0.0
-
-# 分布式训练、数据管线和 Hydra 配置。
-ray[default]>=2.41.0
-torchdata
-tensordict>=0.8.0,<=0.10.0,!=0.9.0
-hydra-core>=1.3.2,<2
-omegaconf>=2.3.0,<3
-PyYAML>=6.0.2,<7
-
-# 工具参数校验、异步 HTTP / OpenAI 兼容客户端与 SQL 执行评测。
-# 多工具交互使用 verl ToolAgentLoop / BaseTool；SQLite 使用标准库 sqlite3。
-pydantic>=2.12.0,<3
-jsonschema>=4.23.0,<5
-httpx>=0.28.1,<1
-openai>=2.0.0
-jmespath>=1.0.1,<2
-sqlglot
-
-# 训练指标与实验记录。
-tensorboard
-wandb
-
-# 可选：需要演示界面时再安装。
-# gradio
+# SQLite 评测和回归测试。
+sqlglot==30.35.0
+pytest==8.4.2

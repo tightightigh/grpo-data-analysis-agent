@@ -1,0 +1,249 @@
+\documentclass{article}
+
+% if you need to pass options to natbib, use, e.g.:
+%     \PassOptionsToPackage{numbers, compress}{natbib}
+% before loading neurips_2024
+
+
+% ready for submission
+\usepackage{neurips_2024}
+
+
+% to compile a preprint version, e.g., for submission to arXiv, add add the
+% [preprint] option:
+%     \usepackage[preprint]{neurips_2024}
+
+
+% to compile a camera-ready version, add the [final] option, e.g.:
+%     \usepackage[final]{neurips_2024}
+
+
+% to avoid loading the natbib package, add option nonatbib:
+%    \usepackage[nonatbib]{neurips_2024}
+
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+% ======= Common utilities =======
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{siunitx}
+\sisetup{detect-all=true}
+\usepackage{enumitem}
+\usepackage{nicefrac}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{cleveref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdfauthor={Your Name},
+  pdftitle={Final Project Report}
+}
+
+% ======= Handy macros =======
+\newcommand{\etal}{\textit{et al.}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\crefname{section}{Section}{Sections}
+\crefname{subsection}{Section}{Sections}
+\crefname{table}{Table}{Tables}
+\crefname{figure}{Figure}{Figures}
+\crefname{equation}{Eq.}{Eqs.}
+
+\title{Final Project \textit{[Use your own informative title]}}
+% Tip: Prefer “Method for Task in Domain” or “Problem + Key Finding”. Avoid opaque acronyms.
+
+\author{%
+  Your Name\thanks{Homepage: \url{https://example.com}} \\
+  Department / Program \\
+  Your University \\
+  City, State/Province, ZIP \\
+  \texttt{youremail@university.edu}
+  \and
+  Coauthor Name \\
+  Affiliation \\
+  \texttt{coauthor@university.edu}
+}
+
+\date{} % Leave empty or set a specific date.
+
+\begin{document}
+\maketitle
+
+% ======= Abstract =======
+\begin{abstract}
+\textit{
+One paragraph (typically 150--250 words). Answer four questions: 
+\textbf{Context}: What is the problem and why does it matter? 
+\textbf{Approach}: What is your idea/method in 1--2 sentences? 
+\textbf{Data \& Evaluation}: What datasets and metrics did you use? 
+\textbf{Results}: What are the headline numbers (with actual values) and key qualitative findings?
+Define acronyms on first use; avoid citations/equations. Include at least one quantitative takeaway.}
+\end{abstract}
+
+% ======= 1. Introduction =======
+\section{Introduction}
+% Purpose: quickly convey what you did, why it matters, and your main contributions.
+
+\paragraph{What is your research topic}
+\textit{Summarize the task and its real-world/academic relevance (3--5 sentences). Define scope and key terms; state assumptions and constraints.}
+
+\paragraph{Why the task is important}
+\textit{Explain the gap or limitations in prior work/practice (2--4 sentences) with citations. Clarify what success would enable.}
+
+\paragraph{What you did and what you achieved}
+\begin{itemize}
+  \item \textbf{Approach:} \textit{One sentence on the core idea.}
+  \item \textbf{Contributions:} \textit{2--4 concrete, verifiable bullets.}
+  \item \textbf{Results:} \textit{Key numbers, e.g., +\SI{3.8}{\percent} Accuracy@5 on Dataset-X.}
+\end{itemize}
+
+% ======= 2. Related Work =======
+\section{Related Work}
+\textit{Organize by themes (e.g., classical methods, neural architectures, data augmentation, evaluation protocols). For each theme: summarize representative works, discuss strengths/limitations, and position your approach relative to them. Avoid citation dumps—include synthesizing/comparative sentences. Use \citet for narrative citations and \citep for parenthetical citations.}
+
+% ======= 3. Task and Method =======
+\section{Task and Method}
+% Recommended order: Task definition -> Method details (architecture/algorithm, objectives, design rationale).
+
+\subsection{Task Definition}
+\textit{Formally specify inputs, outputs, and objectives. Introduce notation. State assumptions (e.g., class imbalance, noise) and any constraints.}
+
+\subsection{Method}
+\textit{Describe the architecture/algorithm and explain key design choices; include a pipeline figure and essential equations/psuedocode.}
+\begin{itemize}
+  \item \textbf{Overall pipeline:} \textit{1--2 sentences; reference \cref{fig:pipeline}.}
+  \item \textbf{Module A (example):} \textit{Goal, inputs/outputs, and key equations.}
+  \item \textbf{Training objective:} \textit{Define losses, weights, and optimization details.}
+\end{itemize}
+
+\begin{equation}
+\mathcal{L} = \lambda_1 \mathcal{L}_{\mathrm{task}} + \lambda_2 \mathcal{L}_{\mathrm{reg}}.
+\label{eq:loss}
+\end{equation}
+
+\begin{figure}[t]
+  \centering
+  % Replace with your actual figure file before submission.
+  \includegraphics[width=0.9\linewidth]{pipeline_placeholder}
+  \caption{Overall pipeline of the proposed method.}
+  \label{fig:pipeline}
+\end{figure}
+
+% ======= 4. Experimental Setup =======
+\section{Experimental Setup}
+% Goal: enable reproducibility by another researcher.
+
+\subsection{Datasets}
+\textit{Name, size, splits, collection/preprocessing steps, licenses, and ethics notes if applicable. Provide links if permitted.}
+
+\subsection{Evaluation Protocol}
+\textit{Define metrics (e.g., accuracy, F1, BLEU) and how they are computed. State statistical tests or confidence intervals when applicable.}
+
+\subsection{Baselines}
+\textit{List strong baselines (classical and modern). Clarify whether you reimplemented or used official code; include versions and hyperparameters.}
+
+\subsection{Implementation Details}
+\textit{Framework (e.g., PyTorch 2.3), key hyperparameters, training schedule, batch size, optimizer, learning rate, seed strategy, early stopping, and hardware (e.g., 1$\times$A100-40GB).}
+
+% ======= 5. Results and Analysis =======
+\section{Results and Analysis}
+% Start with the main comparison table, then ablations, then error/robustness/efficiency analyses.
+
+\subsection{Main Quantitative Results}
+\begin{table}[t]
+  \centering
+  \caption{Main results on Dataset-X (higher is better). Best in \textbf{bold}.}
+  \label{tab:main}
+  \begin{tabular}{lccc}
+    \toprule
+    Method & Acc (\%) & F1 (\%) & Time (s) \\
+    \midrule
+    Baseline-A & 85.2 & 83.1 & 1.20 \\
+    Baseline-B & 86.7 & 84.0 & 1.05 \\
+    \textbf{Ours} & \textbf{89.8} & \textbf{87.2} & 1.18 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\textit{Summarize improvements with actual numbers and discuss practical significance (effect sizes, not just “higher/lower”).}
+
+\subsection{Ablation and Sensitivity}
+\textit{Isolate each component’s contribution; test sensitivity to key hyperparameters and data size.}
+
+\subsection{Qualitative / Case Study}
+\textit{Show representative successes and failures; include visualizations or examples (ensure privacy/compliance).}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{cases_placeholder}
+  \caption{Representative cases showing strengths and failure modes.}
+  \label{fig:cases}
+\end{figure}
+
+\subsection{Efficiency and Robustness (Optional)}
+\textit{Report latency, memory, FLOPs, and robustness under noise/domain shift/outliers if relevant.}
+
+% ======= 6. Conclusion =======
+\section{Conclusion}
+\textit{Restate the problem and summarize your contributions and results (3--5 sentences). Be candid about limitations and outline concrete next steps (experiments or applications).}
+
+% ======= Ethics and Broader Impact (if applicable) =======
+\section*{Ethics and Broader Impact (if applicable)}
+\textit{Discuss potential risks, misuse, data consent, fairness, and environmental costs; describe mitigation measures.}
+
+% ======= Reproducibility Checklist =======
+\section*{Reproducibility Checklist}
+\begin{itemize}
+  \item Data access and license: \todo{link/statement}
+  \item Preprocessing scripts and configs: \todo{repo path}
+  \item Training/evaluation scripts and seeds: \todo{details}
+  \item Environment (OS, CUDA, frameworks, versions): \todo{details}
+  \item Released checkpoints and logs: \todo{links}
+\end{itemize}
+
+% ======= Acknowledgment =======
+\newpage
+\section*{Acknowledgment}
+\textit{Acknowledge funding (grant \#), dataset/tool maintainers, and non-author contributors. Please consider acknowledging this course if you publicly release any materials based on this assignment.}
+
+% ======= Contribution =======
+\section*{Contribution}
+\label{sec:contribution}
+\begin{table}[h]
+    \centering
+    \begin{tabular}{lll}
+    \toprule
+    Member & Details & Ratio\\
+    \midrule
+    Alice     & Conceptualization, Data Curation, Writing, Coding & 50\% \\
+    Bob       & Methodology, Benchmarking, Evaluation, Writing    & 50\% \\
+    \bottomrule
+    \end{tabular}
+    \caption{Individual contributions (ratios should sum to 100\%). In rare cases, ratio may be unspecified with justification.}
+    \label{tab:placeholder}
+\end{table}
+
+% ======= References =======
+\bibliographystyle{plainnat}
+\bibliography{refs} % Place your refs.bib in the same directory.
+
+% ======= Appendix (optional) =======
+% \appendix
+% \section{Additional Results}
+% \section{Implementation Details}
+% \section{Licenses}
+
+
+\end{document}

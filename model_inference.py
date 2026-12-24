@@ -180,7 +180,7 @@ def split_completion(tokenizer, completion_ids, thinking):
     }
 
 
-def evaluate_completion(db_path, generation, gold_sql, timeout_seconds, max_rows):
+def evaluate_completion(db_path, generation, gold_sql, timeout_seconds, max_rows, *, gold_result=None):
     """生成失败也计入准确率，但只在 Gold 可执行时判错。"""
     from sql_evaluator import evaluate_sql
     from sql_executor import execute_sql
@@ -194,7 +194,9 @@ def evaluate_completion(db_path, generation, gold_sql, timeout_seconds, max_rows
     if failure is None and not predicted_sql:
         failure = ("empty_answer", "模型的最终答案为空。")
     if failure is not None:
-        gold = execute_sql(db_path, gold_sql, timeout_seconds=timeout_seconds, max_rows=max_rows)
+        gold = gold_result if gold_result is not None else execute_sql(
+            db_path, gold_sql, timeout_seconds=timeout_seconds, max_rows=max_rows,
+        )
         valid_gold = gold["status"] == "ok"
         return None, {
             "status": failure[0] if valid_gold else "gold_unavailable",
@@ -204,6 +206,7 @@ def evaluate_completion(db_path, generation, gold_sql, timeout_seconds, max_rows
         }
     return predicted_sql, evaluate_sql(
         db_path, predicted_sql, gold_sql, timeout_seconds=timeout_seconds, max_rows=max_rows,
+        **({"gold_result": gold_result} if gold_result is not None else {}),
     )
 
 

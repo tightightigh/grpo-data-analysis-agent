@@ -1,0 +1,5 @@
+- name: sql_agent
+  _target_: verl_loop.SQLAgentLoop
+  max_explorations: 8
+  max_turn_tokens: 4096
+  max_feedback_tokens: 2048
